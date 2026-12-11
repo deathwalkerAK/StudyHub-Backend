@@ -2,15 +2,24 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { ApiError } from "./utils/api.error.js";
+import dotenv from "dotenv";
+
+dotenv.config({
+    path: "./.env",
+});
+
+const { connectDb } = await import("./db/connection.js");
+const port = process.env.PORT || 8000;
 
 const app = express();
+
 
 //basic configuration
 app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 app.use(express.static("public"));
 app.use(cookieParser());
-
+console.log(process.env.CORS_ORIGIN);
 //cors configuration
 app.use(
     cors({
@@ -64,5 +73,9 @@ app.use((err, req, res, next) => {
         errors: apiError ? err.errors : [],
     });
 });
-
+connectDb().then(() => {
+    app.listen(port, () => {
+        console.log("server is listening on : http://localhost:" + port);
+    });
+});
 export default app;

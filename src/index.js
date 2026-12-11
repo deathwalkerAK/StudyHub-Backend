@@ -6,7 +6,7 @@ dotenv.config({
 
 const { default: app } = await import("./app.js");
 const { connectDb } = await import("./db/connection.js");
-
+console.log("backend")
 const port = process.env.PORT || 8000;
 connectDb().then(() => {
     app.listen(port, () => {
